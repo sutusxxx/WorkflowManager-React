@@ -1,277 +1,311 @@
-import { Box, Button, Chip, Divider, Grid, IconButton, Paper, Skeleton, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, IconButton, Skeleton, Stack, Typography } from "@mui/material";
 import { format } from "date-fns";
 import { memo, useState } from "react";
 import StatusSelect from "../components/StatusSelect";
 import AddIcon from "@mui/icons-material/Add";
 import { SelectableTextInput } from "../../../components/inputs/SelectableTextInput";
-import InfoBox from "../../../components/misc/InfoBox";
 import MetaChip from "../../../components/misc/MetaChip";
 import { QUERY_PARAM } from "../../../shared/constants/queries.constant";
-import Link from "../../../components/navigation/Link";
 import { useIssueDetail } from "../hooks/useIssueDetail";
 import UpdateIssueForm from "../forms/UpdateIssueForm";
 import { IssueType } from "../../../shared/enums/IssueType";
 import CreateIssueForm from "../forms/CreateIssueForm";
 import IssueTypeIcon from "../components/IssueTypeIcon";
 import PriorityIcon from "../components/PriorityIcon";
-import { priorityToTextConverter } from "../../../shared/helpers/converters";
 import SubIssueList from "../components/SubIssueList";
 import Dialog from "../../../components/misc/Dialog";
 import Breadcrumbs from "../../../components/navigation/Breadcrumbs";
+import Link from "../../../components/navigation/Link";
+import GridContainer from "../../../components/layouts/GridContainer";
+import GridItem from "../../../components/layouts/GridItem";
+import BorderedContainer from "../../../components/layouts/BorderedContainer";
+import LabelWrapper from "../../../components/Texts/LabelWrapper";
 
 export function IssueDetailSkeleton() {
-    return (
-        <Stack spacing={2} sx={{ p: 3 }}>
-            <Stack direction="row" alignItems="center" gap={1}>
-                <Skeleton width={100} height={30} />
-            </Stack>
-            <Skeleton width={280} height={60} />
-            <Divider />
-            <Grid container spacing={2}>
-                <Grid size={8}>
-                    <Skeleton height={40} />
-                </Grid>
-                <Grid size={4}>
-                    <Skeleton height={40} />
-                </Grid>
-            </Grid>
-            <Divider />
-            <Grid container spacing={2}>
-                <Grid size={6}>
-                    <Skeleton variant="rectangular" height={160} />
-                </Grid>
-                <Grid size={6}>
-                    <Skeleton variant="rectangular" height={160} />
-                </Grid>
-            </Grid>
-            <Divider />
-            <Skeleton variant="rectangular" height={100} />
-            <Skeleton variant="rectangular" height={50} />
-        </Stack>
-    );
+	return (
+		<Stack spacing={2} sx={{ p: 3 }}>
+			<Stack direction="row" alignItems="center" gap={1}>
+				<Skeleton width={100} height={30} />
+			</Stack>
+			<Skeleton width={280} height={60} />
+			<GridContainer>
+				<GridItem size={8}>
+					<Skeleton height={40} />
+				</GridItem>
+				<GridItem size={4}>
+					<Skeleton height={40} />
+				</GridItem>
+			</GridContainer>
+			<GridContainer>
+				<GridItem size={6}>
+					<Skeleton variant="rectangular" height={160} />
+				</GridItem>
+				<GridItem size={6}>
+					<Skeleton variant="rectangular" height={160} />
+				</GridItem>
+			</GridContainer>
+			<Skeleton variant="rectangular" height={100} />
+			<Skeleton variant="rectangular" height={50} />
+		</Stack>
+	);
 }
 
 type IssueDetailViewProps = {
-    issueKey: string;
-}
+	issueKey: string;
+};
 
 const IssueDetailView = memo(({ issueKey }: IssueDetailViewProps) => {
-    const {
-        issue,
-        error,
-        update,
-        createChild,
-        changeStatus,
-    } = useIssueDetail(issueKey);
+	const { issue, error, update, createChild, changeStatus } = useIssueDetail(issueKey);
 
-    const [openForm, setOpenForm] = useState<"create" | "update" | null>(null);
+	const [openForm, setOpenForm] = useState<"create" | "update" | null>(null);
 
-    if (error || !issue) return null;
+	if (error || !issue) return null;
 
-    return (
-        <Stack spacing={2} sx={{ p: 3 }}>
-            <Breadcrumbs
-                path={issue.parent
-                    ? [
-                        { title: "Issues" },
-                        { title: issue.parent.key, to: { search: `?${QUERY_PARAM.SELECTED_ISSUE}=${issue.parent.key}` } },
-                        { title: issue.key }
-                    ]
-                    : [
-                        { title: "Issues" },
-                        { title: issue.key }
-                    ]
-                }
-            />
-            <SelectableTextInput
-                value={issue.title}
-                onBlur={(value) => update({ title: value.trim() })}
-                acceptOnEnter
-                required
-            />
-            <Divider />
-            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1.5}>
-                <Stack direction="column" gap={0.5} flexWrap="wrap">
-                    <Stack direction="row" width="100%" gap={1}>
-                        <Typography variant="caption" color="text.secondary">Type</Typography>
-                        <Stack direction="row" gap={0.3}>
-                            <IssueTypeIcon issueType={issue.type} />
-                            <Typography variant="caption" fontWeight="bold">{issue.type}</Typography>
-                        </Stack>
-                    </Stack>
+	return (
+		<>
+			<GridContainer>
+				<GridItem size={12}>
+					<Breadcrumbs>
+						<Link>Issues</Link>
+						{issue.parent && (
+							<Link to={{ search: `?${QUERY_PARAM.SELECTED_ISSUE}=${issue.parent.key}` }}>
+								{issue.parent.key}
+							</Link>
+						)}
+						<Chip label={issue.key} color="primary" size="small" />
+					</Breadcrumbs>
+				</GridItem>
+				<GridItem size={12}>
+					<SelectableTextInput
+						value={issue.title}
+						onBlur={(value) => update({ title: value.trim() })}
+						acceptOnEnter
+						required
+					/>
+				</GridItem>
+				<GridItem size={10}>
+					<GridContainer columns={1}>
+						<GridItem size={1}>
+							<LabelWrapper
+								label="Type:"
+								render={() => <IssueTypeIcon issueType={issue.type} showText />}
+							/>
+						</GridItem>
+						<GridItem size={1}>
+							<LabelWrapper
+								label="Priority:"
+								render={() => <PriorityIcon priority={issue.priority} showText />}
+							/>
+						</GridItem>
+					</GridContainer>
+				</GridItem>
+				<GridItem size={2}>
+					<Button variant="outlined" size="small" onClick={() => setOpenForm("update")}>
+						Edit
+					</Button>
+				</GridItem>
+				<GridItem size={12}>
+					<GridContainer>
+						<GridItem size={7}>
+							<GridContainer>
+								<GridItem size={12}>
+									<Stack direction="row" gap={1}>
+										{issue.dueDate && (
+											<MetaChip
+												label="Due date:"
+												value={format(issue.dueDate, "yyyy-MM-dd")}
+												color="primary"
+											/>
+										)}
+										{issue.storyPoints && (
+											<MetaChip
+												label="Story points:"
+												value={`${issue.storyPoints}`}
+												color="primary"
+											/>
+										)}
+									</Stack>
+								</GridItem>
+								<GridItem size={12}>
+									<LabelWrapper
+										label="Description:"
+										position="top"
+										render={() => (
+											<SelectableTextInput
+												value={issue.description}
+												onBlur={(value) => update({ description: value.trim() })}
+												multiline
+												minRows={6}
+												maxRows={16}
+											/>
+										)}
+									/>
+								</GridItem>
+							</GridContainer>
+						</GridItem>
+						<GridItem size={5}>
+							<BorderedContainer>
+								<StatusSelect
+									status={issue.status}
+									statuses={issue.project.statuses}
+									onChange={changeStatus}
+								/>
+								<LabelWrapper
+									label="Assigned"
+									position="top"
+									render={() => <SelectableTextInput value={issue.assigned?.username} />}
+								/>
+								<LabelWrapper
+									label="Reporter"
+									position="top"
+									render={() => <SelectableTextInput value={issue.reporter?.username} />}
+								/>
+								<LabelWrapper
+									label={`Created at (${issue.createdBy.username})`}
+									position="top"
+									render={() => (
+										<Typography variant="body2">
+											{format(issue.createdAt, "MMM d, yyyy · HH:mm")}
+										</Typography>
+									)}
+								/>
+								<LabelWrapper
+									label={`Updated at (${issue.modifiedBy.username})`}
+									position="top"
+									render={() => (
+										<Typography variant="body2">
+											{format(issue.updatedAt, "MMM d, yyyy · HH:mm")}
+										</Typography>
+									)}
+								/>
+							</BorderedContainer>
+						</GridItem>
+					</GridContainer>
+				</GridItem>
+				<GridItem size={12}>
+					{issue.linkedIssues?.length > 0 && (
+						<>
+							<BorderedContainer>
+								<Typography
+									variant="caption"
+									color="text.secondary"
+									sx={{
+										mb: 1,
+										display: "block",
+										textTransform: "uppercase",
+										letterSpacing: 1,
+									}}
+								>
+									Linked issues
+								</Typography>
+								<Stack spacing={0.5}>
+									{issue.linkedIssues.map((linkedIssue) => (
+										<Stack
+											key={linkedIssue.targetIssue.key}
+											direction="row"
+											alignItems="center"
+											gap={1}
+											sx={{
+												py: 0.5,
+												borderBottom: "0.5px solid",
+												borderColor: "divider",
+											}}
+										>
+											<Typography variant="caption" color="text.secondary">
+												{linkedIssue.linkType}
+											</Typography>
+											<Typography variant="body2">{linkedIssue.targetIssue.key}</Typography>
+										</Stack>
+									))}
+								</Stack>
+							</BorderedContainer>
+						</>
+					)}
+				</GridItem>
+				<GridItem size={12}>
+					{issue.type !== IssueType.SUBTASK && (
+						<>
+							<BorderedContainer>
+								<Stack direction="row" justifyContent="space-between">
+									<Typography
+										variant="caption"
+										color="text.secondary"
+										sx={{
+											mb: 1,
+											display: "block",
+											textTransform: "uppercase",
+											letterSpacing: 1,
+										}}
+									>
+										Sub-issues
+									</Typography>
+									<IconButton size="small" onClick={() => setOpenForm("create")}>
+										<AddIcon fontSize="small" />
+									</IconButton>
+								</Stack>
+								<SubIssueList subIssues={issue.children} />
+							</BorderedContainer>
+						</>
+					)}
+				</GridItem>
+				<GridItem size={12}>
+					<BorderedContainer>
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							sx={{
+								mb: 1,
+								display: "block",
+								textTransform: "uppercase",
+								letterSpacing: 1,
+							}}
+						>
+							Comments
+						</Typography>
+						<Box
+							sx={{
+								p: 3,
+								textAlign: "center",
+								bgcolor: "action.hover",
+								borderRadius: 1,
+								border: "1px dashed",
+								borderColor: "divider",
+							}}
+						>
+							<Typography variant="body2" color="text.disabled">
+								Comments will appear here
+							</Typography>
+						</Box>
+					</BorderedContainer>
+				</GridItem>
+			</GridContainer>
 
-                    <Stack direction="row" width="100%" gap={1}>
-                        <Typography variant="caption" color="text.secondary">Priority</Typography>
-                        <Stack direction="row" gap={0.3}>
-                            <PriorityIcon priority={issue.priority} />
-                            <Typography variant="caption" fontWeight="bold">
-                                {issue.priority ? priorityToTextConverter(issue.priority) : "-"}
-                            </Typography>
-                        </Stack>
-                    </Stack>
-                </Stack>
-                <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={() => setOpenForm("update")}
-                >
-                    Edit
-                </Button>
-            </Stack>
-            <Divider />
-            <Grid container spacing={2}>
-                <Grid size={7}>
-                    <Stack direction="row" gap={1}>
-                        {issue.dueDate &&
-                            <MetaChip label="Due date" value={format(issue.dueDate, "yyyy-MM-dd")} color="primary" />
-                        }
-                        {issue.storyPoints &&
-                            <MetaChip label="Story points" value={`${issue.storyPoints}`} color="warning" />
-                        }
-                    </Stack>
-                    {(issue.dueDate || issue.storyPoints) && <Divider sx={{ mt: 1, mb: 1 }} />}
-                    <Stack>
-                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                            Description
-                        </Typography>
-                        <SelectableTextInput
-                            value={issue.description}
-                            onBlur={(value) => update({ description: value.trim() })}
-                            multiline
-                            minRows={6}
-                            maxRows={16}
-                        />
-                    </Stack>
-                </Grid>
-                <Grid size={5}>
-                    <Paper variant="outlined" sx={{ borderRadius: "25px", p: 1.5 }}>
-                        <StatusSelect
-                            status={issue.status}
-                            statuses={issue.project.statuses}
-                            onChange={changeStatus}
-                        />
-                        <InfoBox label="Assigned">
-                            <SelectableTextInput value={issue.assigned?.username} />
-                        </InfoBox>
-                        <InfoBox label="Reporter">
-                            <SelectableTextInput value={issue.reporter?.username} />
-                        </InfoBox>
-                        <InfoBox label={`Created at (${issue.createdBy.username})`}>
-                            <Typography variant="body2">
-                                {format(issue.createdAt, "MMM d, yyyy · HH:mm")}
-                            </Typography>
-                        </InfoBox>
-                        <Box sx={{ py: 1 }}>
-                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                                {`Updated at (${issue.modifiedBy.username})`}
-                            </Typography>
-                            <Typography variant="body2">
-                                {format(issue.updatedAt, "MMM d, yyyy · HH:mm")}
-                            </Typography>
-                        </Box>
-                    </Paper>
-                </Grid>
-            </Grid>
-            <Divider />
-            {issue.linkedIssues?.length > 0 &&
-                <>
-                    <Paper variant="outlined" sx={{ borderRadius: "25px", p: 1.5 }}>
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ mb: 1, display: "block", textTransform: "uppercase", letterSpacing: 1 }}
-                        >
-                            Linked issues
-                        </Typography>
-                        <Stack spacing={0.5}>
-                            {issue.linkedIssues.map((linkedIssue) => (
-                                <Stack
-                                    key={linkedIssue.targetIssue.key}
-                                    direction="row"
-                                    alignItems="center"
-                                    gap={1}
-                                    sx={{ py: 0.5, borderBottom: "0.5px solid", borderColor: "divider" }}
-                                >
-                                    <Typography variant="caption" color="text.secondary">{linkedIssue.linkType}</Typography>
-                                    <Typography variant="body2">{linkedIssue.targetIssue.key}</Typography>
-                                </Stack>
-                            ))}
-                        </Stack>
-                    </Paper>
-                    <Divider />
-                </>
-            }
-            {
-                issue.type !== IssueType.SUBTASK &&
-                <>
-                    <Paper variant="outlined" sx={{ borderRadius: "25px", p: 1.5 }}>
-                        <Stack direction="row" justifyContent="space-between">
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ mb: 1, display: "block", textTransform: "uppercase", letterSpacing: 1 }}
-                            >
-                                Sub-issues
-                            </Typography>
-                            <IconButton size="small" onClick={() => setOpenForm("create")}>
-                                <AddIcon fontSize="small" />
-                            </IconButton>
-                        </Stack>
-                        <SubIssueList subIssues={issue.children} />
-                    </Paper>
-                    <Divider />
-                </>
-            }
-            <Paper variant="outlined" sx={{ borderRadius: "25px", p: 1.5 }}>
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ mb: 1, display: "block", textTransform: "uppercase", letterSpacing: 1 }}
-                >
-                    Comments
-                </Typography>
-                <Box
-                    sx={{
-                        p: 3,
-                        textAlign: "center",
-                        bgcolor: "action.hover",
-                        borderRadius: 1,
-                        border: "1px dashed",
-                        borderColor: "divider"
-                    }}
-                >
-                    <Typography variant="body2" color="text.disabled">Comments will appear here</Typography>
-                </Box>
-            </Paper>
-            <Dialog open={!!openForm} onClose={() => setOpenForm(null)}>
-                {
-                    openForm === "update"
-                        ? (
-                            <UpdateIssueForm
-                                issue={issue}
-                                onSave={(updateIssue) => {
-                                    update(updateIssue);
-                                    setOpenForm(null);
-                                }}
-                            />
-                        )
-                        : (
-                            <CreateIssueForm
-                                project={issue.project}
-                                allowedTypes={issue.type === IssueType.EPIC
-                                    ? [IssueType.STORY, IssueType.BUGFIX, IssueType.TASK]
-                                    : [IssueType.SUBTASK]
-                                }
-                                onSave={(createdIssue) => {
-                                    createChild(createdIssue);
-                                    setOpenForm(null);
-                                }}
-                            />
-                        )
-                }
-            </Dialog>
-        </Stack>
-    );
+			<Dialog open={!!openForm} onClose={() => setOpenForm(null)}>
+				{openForm === "update" ? (
+					<UpdateIssueForm
+						issue={issue}
+						onSave={(updateIssue) => {
+							update(updateIssue);
+							setOpenForm(null);
+						}}
+					/>
+				) : (
+					<CreateIssueForm
+						project={issue.project}
+						allowedTypes={
+							issue.type === IssueType.EPIC
+								? [IssueType.STORY, IssueType.BUGFIX, IssueType.TASK]
+								: [IssueType.SUBTASK]
+						}
+						onSave={(createdIssue) => {
+							createChild(createdIssue);
+							setOpenForm(null);
+						}}
+					/>
+				)}
+			</Dialog>
+		</>
+	);
 });
 
 export default IssueDetailView;
