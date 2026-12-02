@@ -1,6 +1,6 @@
 import { Suspense, type JSX, type ReactNode } from "react";
 import DialogMui from "@mui/material/Dialog";
-import { Box, DialogContent, IconButton, Tooltip } from "@mui/material";
+import { DialogContent, IconButton, Tooltip } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
 
 type DialogProps = {

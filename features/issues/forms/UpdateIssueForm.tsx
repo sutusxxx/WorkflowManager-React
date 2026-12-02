@@ -1,4 +1,4 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import Form from "../../../components/forms/Form";
 import DateInput from "../../../components/inputs/DateInput";
 import NumberInput from "../../../components/inputs/NumberInput";
@@ -11,23 +11,8 @@ import { priorityToTextConverter } from "../../../shared/helpers/converters";
 import GridContainer from "../../../components/layouts/GridContainer";
 import GridItem from "../../../components/layouts/GridItem";
 import { Box } from "@mui/material";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { UpdateIssue } from "../types/update-issue";
-
-const updateIssueSchema = z.object({
-    title: z.string().min(1, "title is required").max(200, "title is too long"),
-    description: z.string().max(5000, "description is too long").optional(),
-    storyPoints: z
-        .number()
-        .min(0, "story points must be at least 0")
-        .max(40, "story points must be at most 40")
-        .optional(),
-    priority: z.enum(Priority),
-    dueDate: z.date().optional(),
-});
-
-type UpdateIssueFormData = z.infer<typeof updateIssueSchema>;
+import { updateIssueSchema, type UpdateIssue } from "../schemas/updateIssue.schema";
+import { useForm } from "../../../shared/hooks/useForm";
 
 type UpdateIssueFormProps = {
     issue: IssueDetail;
@@ -40,7 +25,7 @@ export default function UpdateIssueForm({ issue, onSave }: UpdateIssueFormProps)
         handleSubmit,
         reset,
         formState: { errors },
-    } = useForm<UpdateIssueFormData>({
+    } = useForm<UpdateIssue>({
         defaultValues: {
             title: issue.title,
             description: issue.description,
@@ -48,7 +33,7 @@ export default function UpdateIssueForm({ issue, onSave }: UpdateIssueFormProps)
             priority: issue.priority,
             dueDate: issue.dueDate,
         },
-        resolver: zodResolver(updateIssueSchema),
+        schema: updateIssueSchema,
     });
 
     return (

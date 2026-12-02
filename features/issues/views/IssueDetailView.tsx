@@ -9,14 +9,15 @@ import MetaChip from "../../../components/misc/MetaChip";
 import { QUERY_PARAM } from "../../../shared/constants/queries.constant";
 import Link from "../../../components/navigation/Link";
 import { useIssueDetail } from "../hooks/useIssueDetail";
-import UpdateIssueForm from "../components/UpdateIssueForm";
+import UpdateIssueForm from "../forms/UpdateIssueForm";
 import { IssueType } from "../../../shared/enums/IssueType";
-import CreateIssueForm from "../components/CreateIssueForm";
+import CreateIssueForm from "../forms/CreateIssueForm";
 import IssueTypeIcon from "../components/IssueTypeIcon";
 import PriorityIcon from "../components/PriorityIcon";
 import { priorityToTextConverter } from "../../../shared/helpers/converters";
 import SubIssueList from "../components/SubIssueList";
 import Dialog from "../../../components/misc/Dialog";
+import Breadcrumbs from "../../../components/navigation/Breadcrumbs";
 
 export function IssueDetailSkeleton() {
     return (
@@ -69,20 +70,19 @@ const IssueDetailView = memo(({ issueKey }: IssueDetailViewProps) => {
 
     return (
         <Stack spacing={2} sx={{ p: 3 }}>
-            <Stack direction="row" alignItems="center" gap={1}>
-                <Typography variant="caption" color="text.disabled">
-                    Issues /
-                </Typography>
-                {issue.parent &&
-                    <>
-                        <Typography component={Link} to={{ search: `?${QUERY_PARAM.SELECTED_ISSUE}=${issue.parent.key}` }}>
-                            {issue.parent.key}
-                        </Typography>
-                        <Typography variant="caption" color="text.disabled">/</Typography>
-                    </>
+            <Breadcrumbs
+                path={issue.parent
+                    ? [
+                        { title: "Issues" },
+                        { title: issue.parent.key, to: { search: `?${QUERY_PARAM.SELECTED_ISSUE}=${issue.parent.key}` } },
+                        { title: issue.key }
+                    ]
+                    : [
+                        { title: "Issues" },
+                        { title: issue.key }
+                    ]
                 }
-                <Chip label={issue.key} color="primary" size="small" />
-            </Stack>
+            />
             <SelectableTextInput
                 value={issue.title}
                 onBlur={(value) => update({ title: value.trim() })}

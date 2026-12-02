@@ -4,7 +4,7 @@ import ProjectList from "../components/ProjectList";
 import { useProjectList } from "../hooks/useProjectList";
 
 export default function ProjectListView() {
-    const { data, loading, error, loadMore, onProjectSelect } = useProjectList();
+    const { data, loading, error, loadMore } = useProjectList();
 
     if (loading) return <LoadingIndicator />;
     if (error) return <Typography variant="body2" color="error">Cannot fetch projects</Typography>
@@ -14,7 +14,6 @@ export default function ProjectListView() {
         <Stack>
             <ProjectList
                 projects={data!.edges.map(edge => edge.node)}
-                onClick={onProjectSelect}
             />
             {data!.pageInfo.hasNextPage &&
                 <Button onClick={loadMore} size="small">Load more</Button>

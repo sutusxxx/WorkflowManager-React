@@ -1,7 +1,7 @@
-export enum IssueType {
-    EPIC = "EPIC",
-    STORY = "STORY",
-    BUGFIX = "BUGFIX",
-    TASK = "TASK",
-    SUBTASK = "SUBTASK",
+export const IssueType = {
+    EPIC: "EPIC",
+    STORY: "STORY",
+    BUGFIX: "BUGFIX",
+    TASK: "TASK",
+    SUBTASK: "SUBTASK",
 }

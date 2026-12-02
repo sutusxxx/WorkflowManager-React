@@ -10,7 +10,6 @@ type useProjectListResult = {
   error?: ErrorLike;
   loading: boolean;
   loadMore: () => void;
-  onProjectSelect: (projectId: string) => void;
 }
 
 export function useProjectList(): useProjectListResult {
@@ -19,10 +18,6 @@ export function useProjectList(): useProjectListResult {
     { variables: { first: 1 } },
   );
   const [viewProject] = useMutation(VIEW_PROJECT);
-
-  const onProjectSelect = (projectId: string) => {
-    viewProject({ variables: { projectId } });
-  };
 
   const loadMore = () => {
     if (!data?.projects.pageInfo.hasNextPage) return;
@@ -53,6 +48,5 @@ export function useProjectList(): useProjectListResult {
     loading,
     loadMore,
     error,
-    onProjectSelect,
   };
 }

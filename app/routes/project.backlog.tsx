@@ -1,7 +1,7 @@
 import BacklogView from "../../features/issues/views/BacklogView";
 import type { Route } from "./+types/project.backlog";
 import { useState } from "react";
-import CreateSprintForm from "../../features/issues/components/CreateSprintForm";
+import CreateSprintForm from "../../features/issues/forms/CreateSprintForm";
 import Dialog from "../../components/misc/Dialog";
 import { useMutation } from "@apollo/client/react";
 import { CREATE_SPRINT } from "~/lib/query/graphql";
